@@ -1,0 +1,44 @@
+﻿generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("SUPABASE_DB_URL")
+}
+
+enum TaskStatus {
+  queued
+  processing
+  succeeded
+  failed
+}
+
+model GenerationTask {
+  id              String             @id @default(uuid())
+  userId          String
+  status          TaskStatus         @default(queued)
+  gender          String
+  ethnicityStyle  String
+  shotType        String
+  visualStyle     String
+  productImageUrl String
+  sceneImageUrl   String
+  errorMessage    String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  results         GenerationResult[]
+
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model GenerationResult {
+  id        String         @id @default(uuid())
+  taskId    String
+  imageUrl  String
+  sortOrder Int
+  createdAt DateTime       @default(now())
+  task      GenerationTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, sortOrder])
+}
